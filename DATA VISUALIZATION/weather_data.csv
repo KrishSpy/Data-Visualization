@@ -1,0 +1,13 @@
+Month,Max_Temp,Min_Temp,Rainfall,Humidity,Season
+January,18,8,55,72,Winter
+February,21,10,40,65,Winter
+March,27,14,30,58,Spring
+April,33,19,20,50,Spring
+May,38,24,10,42,Summer
+June,41,28,5,35,Summer
+July,39,27,8,38,Summer
+August,37,26,12,40,Summer
+September,33,22,25,48,Autumn
+October,28,17,45,60,Autumn
+November,23,12,60,68,Autumn
+December,19,9,50,74,Winter

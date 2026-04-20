@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📊 Data Visualization Report</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0b14;
+      --surface: #12141f;
+      --surface2: #1a1d2e;
+      --border: rgba(255,255,255,0.07);
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --accent: #6366f1;
+      --accent2: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem;
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(99,102,241,0.12) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 100%, rgba(245,158,11,0.08) 0%, transparent 50%);
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding: 3rem 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .page-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(99,102,241,0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .page-header h1 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #a5b4fc, #6366f1, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+    .page-header p {
+      color: var(--muted);
+      font-size: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.3);
+      color: #a5b4fc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 100px;
+      margin-bottom: 1.2rem;
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .stat-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(99,102,241,0.4);
+    }
+    .stat-card .label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.4rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .stat-card .value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stat-card .sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+    .stat-card .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    /* Section */
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin: 2.5rem 0 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Charts Grid */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.8rem;
+      transition: border-color 0.2s;
+    }
+    .chart-card:hover { border-color: rgba(99,102,241,0.3); }
+    .chart-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    .chart-card .chart-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 1.4rem;
+    }
+    .chart-wrapper { position: relative; height: 300px; }
+
+    /* Data Table */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--surface2); }
+    th {
+      padding: 1rem 1.2rem;
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-family: 'JetBrains Mono', monospace;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 0.85rem 1.2rem;
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .footer {
+      text-align: center;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    @media (max-width: 600px) {
+      .chart-grid { grid-template-columns: 1fr; }
+      .page-header h1 { font-size: 1.8rem; }
+      body { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="page-header">
+  <div class="badge">📊 DATA VISUALIZATION REPORT</div>
+  <h1>Your Data, Visualized</h1>
+  <p>Generated by Java Data Visualization Tool &nbsp;·&nbsp;12 rows &nbsp;·&nbsp; 6 columns</p></div>
+<div class="section-title">📈 Key Statistics</div>
+<div class="stats-grid">
+<div class="stat-card">
+  <div class="label"><span class="dot" style="background:#6366f1"></span>Max_Temp</div>
+  <div class="value">29.75</div>
+  <div class="sub">avg &nbsp;·&nbsp; max: 41.00 &nbsp;·&nbsp; min: 18.00</div>
+</div>
+<div class="stat-card">
+  <div class="label"><span class="dot" style="background:#f59e0b"></span>Min_Temp</div>
+  <div class="value">18.00</div>
+  <div class="sub">avg &nbsp;·&nbsp; max: 28.00 &nbsp;·&nbsp; min: 8.00</div>
+</div>
+<div class="stat-card">
+  <div class="label"><span class="dot" style="background:#10b981"></span>Rainfall</div>
+  <div class="value">30.00</div>
+  <div class="sub">avg &nbsp;·&nbsp; max: 60.00 &nbsp;·&nbsp; min: 5.00</div>
+</div>
+<div class="stat-card">
+  <div class="label"><span class="dot" style="background:#ef4444"></span>Humidity</div>
+  <div class="value">54.17</div>
+  <div class="sub">avg &nbsp;·&nbsp; max: 74.00 &nbsp;·&nbsp; min: 35.00</div>
+</div>
+</div>
+<div class="section-title">📊 Charts</div>
+<div class="chart-grid">
+<div class="chart-card">
+  <h3>Bar Chart</h3>
+  <p class="chart-desc">Comparing values across categories</p>
+  <div class="chart-wrapper">
+    <canvas id="barChart"></canvas>
+  </div>
+</div>
+<script>
+  new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+      datasets: [{
+  label: 'Max_Temp',
+  data: [18.00, 21.00, 27.00, 33.00, 38.00, 41.00, 39.00, 37.00, 33.00, 28.00, 23.00, 19.00],
+  backgroundColor: 'rgba(99,102,241,0.15)',
+  borderColor: '#6366f1',
+  borderWidth: 2,
+  borderRadius: 6,
+  borderSkipped: false
+},
+{
+  label: 'Min_Temp',
+  data: [8.00, 10.00, 14.00, 19.00, 24.00, 28.00, 27.00, 26.00, 22.00, 17.00, 12.00, 9.00],
+  backgroundColor: 'rgba(245,158,11,0.15)',
+  borderColor: '#f59e0b',
+  borderWidth: 2,
+  borderRadius: 6,
+  borderSkipped: false
+},
+{
+  label: 'Rainfall',
+  data: [55.00, 40.00, 30.00, 20.00, 10.00, 5.00, 8.00, 12.00, 25.00, 45.00, 60.00, 50.00],
+  backgroundColor: 'rgba(16,185,129,0.15)',
+  borderColor: '#10b981',
+  borderWidth: 2,
+  borderRadius: 6,
+  borderSkipped: false
+},
+{
+  label: 'Humidity',
+  data: [72.00, 65.00, 58.00, 50.00, 42.00, 35.00, 38.00, 40.00, 48.00, 60.00, 68.00, 74.00],
+  backgroundColor: 'rgba(239,68,68,0.15)',
+  borderColor: '#ef4444',
+  borderWidth: 2,
+  borderRadius: 6,
+  borderSkipped: false
+}]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Sora' } } } },
+      scales: {
+        x: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.04)' } }
+      }
+    }
+  });
+</script>
+<div class="chart-card">
+  <h3>Line Chart</h3>
+  <p class="chart-desc">Trends across the dataset</p>
+  <div class="chart-wrapper">
+    <canvas id="lineChart"></canvas>
+  </div>
+</div>
+<script>
+  new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+      labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+      datasets: [{
+  label: 'Max_Temp',
+  data: [18.00, 21.00, 27.00, 33.00, 38.00, 41.00, 39.00, 37.00, 33.00, 28.00, 23.00, 19.00],
+  borderColor: '#6366f1',
+  backgroundColor: 'transparent',
+  tension: 0.4,
+  pointBackgroundColor: '#6366f1',
+  pointRadius: 4,
+  pointHoverRadius: 6,
+  borderWidth: 2.5
+},
+{
+  label: 'Min_Temp',
+  data: [8.00, 10.00, 14.00, 19.00, 24.00, 28.00, 27.00, 26.00, 22.00, 17.00, 12.00, 9.00],
+  borderColor: '#f59e0b',
+  backgroundColor: 'transparent',
+  tension: 0.4,
+  pointBackgroundColor: '#f59e0b',
+  pointRadius: 4,
+  pointHoverRadius: 6,
+  borderWidth: 2.5
+},
+{
+  label: 'Rainfall',
+  data: [55.00, 40.00, 30.00, 20.00, 10.00, 5.00, 8.00, 12.00, 25.00, 45.00, 60.00, 50.00],
+  borderColor: '#10b981',
+  backgroundColor: 'transparent',
+  tension: 0.4,
+  pointBackgroundColor: '#10b981',
+  pointRadius: 4,
+  pointHoverRadius: 6,
+  borderWidth: 2.5
+},
+{
+  label: 'Humidity',
+  data: [72.00, 65.00, 58.00, 50.00, 42.00, 35.00, 38.00, 40.00, 48.00, 60.00, 68.00, 74.00],
+  borderColor: '#ef4444',
+  backgroundColor: 'transparent',
+  tension: 0.4,
+  pointBackgroundColor: '#ef4444',
+  pointRadius: 4,
+  pointHoverRadius: 6,
+  borderWidth: 2.5
+}]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Sora' } } } },
+      scales: {
+        x: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.04)' } }
+      }
+    }
+  });
+</script>
+<div class="chart-card">
+  <h3>Pie Chart — Month</h3>
+  <p class="chart-desc">Distribution of category values</p>
+  <div class="chart-wrapper">
+    <canvas id="pieChart"></canvas>
+  </div>
+</div>
+<script>
+  new Chart(document.getElementById('pieChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+      datasets: [{
+        data: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        backgroundColor: ['#6366f1','#f59e0b','#10b981','#ef4444','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#6366f1','#f59e0b','#10b981','#ef4444'],
+        borderWidth: 0,
+        hoverOffset: 10
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '62%',
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: { color: '#94a3b8', padding: 12, font: { family: 'Sora' } }
+        }
+      }
+    }
+  });
+</script>
+<div class="chart-card">
+  <h3>Radar Chart</h3>
+  <p class="chart-desc">Average values across all numeric columns</p>
+  <div class="chart-wrapper">
+    <canvas id="radarChart"></canvas>
+  </div>
+</div>
+<script>
+  new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+      labels: ['Max_Temp', 'Min_Temp', 'Rainfall', 'Humidity'],
+      datasets: [{
+        label: 'Average Values',
+        data: [29.75, 18.00, 30.00, 54.17],
+        borderColor: '#6366f1',
+        backgroundColor: 'rgba(99,102,241,0.12)',
+        pointBackgroundColor: '#6366f1',
+        borderWidth: 2,
+        pointRadius: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Sora' } } } },
+      scales: {
+        r: {
+          ticks: { color: '#64748b', backdropColor: 'transparent' },
+          grid: { color: 'rgba(255,255,255,0.06)' },
+          angleLines: { color: 'rgba(255,255,255,0.06)' },
+          pointLabels: { color: '#94a3b8', font: { family: 'Sora', size: 12 } }
+        }
+      }
+    }
+  });
+</script>
+</div>
+<div class="section-title">🗃️ Raw Data</div>
+<div class="table-card">
+<table>
+<thead><tr>
+<th>Month</th>
+<th>Max_Temp</th>
+<th>Min_Temp</th>
+<th>Rainfall</th>
+<th>Humidity</th>
+<th>Season</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>January</td>
+<td>18</td>
+<td>8</td>
+<td>55</td>
+<td>72</td>
+<td>Winter</td>
+</tr>
+<tr>
+<td>February</td>
+<td>21</td>
+<td>10</td>
+<td>40</td>
+<td>65</td>
+<td>Winter</td>
+</tr>
+<tr>
+<td>March</td>
+<td>27</td>
+<td>14</td>
+<td>30</td>
+<td>58</td>
+<td>Spring</td>
+</tr>
+<tr>
+<td>April</td>
+<td>33</td>
+<td>19</td>
+<td>20</td>
+<td>50</td>
+<td>Spring</td>
+</tr>
+<tr>
+<td>May</td>
+<td>38</td>
+<td>24</td>
+<td>10</td>
+<td>42</td>
+<td>Summer</td>
+</tr>
+<tr>
+<td>June</td>
+<td>41</td>
+<td>28</td>
+<td>5</td>
+<td>35</td>
+<td>Summer</td>
+</tr>
+<tr>
+<td>July</td>
+<td>39</td>
+<td>27</td>
+<td>8</td>
+<td>38</td>
+<td>Summer</td>
+</tr>
+<tr>
+<td>August</td>
+<td>37</td>
+<td>26</td>
+<td>12</td>
+<td>40</td>
+<td>Summer</td>
+</tr>
+<tr>
+<td>September</td>
+<td>33</td>
+<td>22</td>
+<td>25</td>
+<td>48</td>
+<td>Autumn</td>
+</tr>
+<tr>
+<td>October</td>
+<td>28</td>
+<td>17</td>
+<td>45</td>
+<td>60</td>
+<td>Autumn</td>
+</tr>
+<tr>
+<td>November</td>
+<td>23</td>
+<td>12</td>
+<td>60</td>
+<td>68</td>
+<td>Autumn</td>
+</tr>
+<tr>
+<td>December</td>
+<td>19</td>
+<td>9</td>
+<td>50</td>
+<td>74</td>
+<td>Winter</td>
+</tr>
+</tbody></table></div>
+<div class="footer">
+  Generated with ❤️ using Java Data Visualization Tool &nbsp;·&nbsp;
+  Charts powered by Chart.js
+</div>
+</body>
+</html>
